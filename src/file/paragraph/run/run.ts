@@ -137,13 +137,13 @@ export const PageNumber = {
 const pageNumberFieldOf = (child: string): readonly XmlComponent[] | undefined => {
     switch (child) {
         case PageNumber.CURRENT:
-            return [createBegin(), new Page(), createSeparate(), createEnd()];
+            return [createBegin(true), new Page(), createSeparate(), createEnd()];
         case PageNumber.TOTAL_PAGES:
-            return [createBegin(), new NumberOfPages(), createSeparate(), createEnd()];
+            return [createBegin(true), new NumberOfPages(), createSeparate(), createEnd()];
         case PageNumber.TOTAL_PAGES_IN_SECTION:
-            return [createBegin(), new NumberOfPagesSection(), createSeparate(), createEnd()];
+            return [createBegin(true), new NumberOfPagesSection(), createSeparate(), createEnd()];
         case PageNumber.CURRENT_SECTION:
-            return [createBegin(), new CurrentSection(), createSeparate(), createEnd()];
+            return [createBegin(true), new CurrentSection(), createSeparate(), createEnd()];
         default:
             return undefined;
     }

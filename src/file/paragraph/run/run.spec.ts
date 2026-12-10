@@ -440,7 +440,9 @@ describe("Run", () => {
 
     describe("#page numbers", () => {
         const text = (value: string) => ({ "w:t": [{ _attr: { "xml:space": "preserve" } }, value] });
-        const fieldChar = (type: string) => ({ "w:fldChar": { _attr: { "w:fldCharType": type } } });
+        const fieldChar = (type: string, dirty = false) => ({
+            "w:fldChar": { _attr: { "w:fldCharType": type, ...(dirty ? { "w:dirty": true } : {}) } },
+        });
         const instruction = (code: string) => ({ "w:instrText": [{ _attr: { "xml:space": "preserve" } }, code] });
         const font = { "w:rFonts": { _attr: { "w:ascii": "Arial", "w:cs": "Arial", "w:eastAsia": "Arial", "w:hAnsi": "Arial" } } };
         const properties = { "w:rPr": [font, { "w:b": {} }, { "w:bCs": {} }] };
@@ -456,7 +458,7 @@ describe("Run", () => {
             const tree = new Formatter().format(paragraph);
             expect(tree).to.deep.equal({
                 "w:p": [
-                    { "w:r": [fieldChar("begin")] },
+                    { "w:r": [fieldChar("begin", true)] },
                     { "w:r": [instruction(code)] },
                     { "w:r": [fieldChar("separate")] },
                     { "w:r": [fieldChar("end")] },
@@ -473,12 +475,12 @@ describe("Run", () => {
             expect(tree).to.deep.equal({
                 "w:p": [
                     { "w:r": [properties, text("Page ")] },
-                    { "w:r": [properties, fieldChar("begin")] },
+                    { "w:r": [properties, fieldChar("begin", true)] },
                     { "w:r": [properties, instruction("PAGE")] },
                     { "w:r": [properties, fieldChar("separate")] },
                     { "w:r": [properties, fieldChar("end")] },
                     { "w:r": [properties, text(" of ")] },
-                    { "w:r": [properties, fieldChar("begin")] },
+                    { "w:r": [properties, fieldChar("begin", true)] },
                     { "w:r": [properties, instruction("NUMPAGES")] },
                     { "w:r": [properties, fieldChar("separate")] },
                     { "w:r": [properties, fieldChar("end")] },
@@ -493,7 +495,7 @@ describe("Run", () => {
             expect(tree).to.deep.equal({
                 "w:p": [
                     { "w:r": [{ "w:br": {} }] },
-                    { "w:r": [fieldChar("begin")] },
+                    { "w:r": [fieldChar("begin", true)] },
                     { "w:r": [instruction("PAGE")] },
                     { "w:r": [fieldChar("separate")] },
                     { "w:r": [fieldChar("end")] },

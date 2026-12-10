@@ -39,7 +39,7 @@ const config: Linter.Config<Linter.RulesRecord>[] = [
 
         languageOptions: {
             parserOptions: {
-                projectService: true,
+                projectService: { allowDefaultProject: ["test/*.spec.ts"] },
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -374,7 +374,7 @@ const config: Linter.Config<Linter.RulesRecord>[] = [
             sourceType: "module",
 
             parserOptions: {
-                projectService: true,
+                projectService: { allowDefaultProject: ["test/*.spec.ts"] },
                 tsconfigRootDir: import.meta.dirname,
             },
         },
@@ -392,8 +392,9 @@ const config: Linter.Config<Linter.RulesRecord>[] = [
         },
     },
     // docx's optional entries, docx/shapes (src/shapes), docx/watermarks (src/watermarks), docx/charts (src/charts) and
-    // docx/layout (src/layout), are built on docx's public API. They import docx by name, so their builds leave docx out
-    // and the package has one copy of each class and id counter. docx doesn't import them. Specs may import docx's
+    // docx/layout (src/layout) and docx/contracts (src/contracts), are built on docx's public API. They import docx by
+    // name, so their builds leave docx out and the package has one copy of each class and id counter. docx doesn't import
+    // them. Specs may import docx's
     // internals, such as the Formatter. docx/math (src/math) re-exports docx's math, which docx still exports and keeps in
     // src/file/paragraph/math. src/text-layout measures text for docx/shapes and docx/layout, and each bundles a copy.
     // docx/html (src/html) imports docx/math by name too, for the math in HTML. docx/macros (src/macros) writes VBA
@@ -414,6 +415,7 @@ const config: Linter.Config<Linter.RulesRecord>[] = [
             "src/compound-file/**",
             "src/text-layout/**",
             "src/bibliography/**",
+            "src/contracts/**",
             "src/tests/**",
             "**/*.spec.ts",
         ],
@@ -425,7 +427,7 @@ const config: Linter.Config<Linter.RulesRecord>[] = [
                     patterns: [
                         { group: ["docx/*"], message: "docx doesn't import its optional entries, such as docx/shapes" },
                         {
-                            regex: "(^|/)(shapes|watermarks|charts|layout|html|macros|embedded-files|compound-file|text-layout|bibliography)(/|$)",
+                            regex: "(^|/)(shapes|watermarks|charts|layout|html|macros|embedded-files|compound-file|text-layout|bibliography|contracts)(/|$)",
                             message: "docx doesn't import its optional entries, such as docx/shapes",
                         },
                     ],
@@ -446,6 +448,7 @@ const config: Linter.Config<Linter.RulesRecord>[] = [
             "src/compound-file/*.ts",
             "src/text-layout/*.ts",
             "src/bibliography/*.ts",
+            "src/contracts/*.ts",
         ],
         ignores: ["**/*.spec.ts"],
         rules: {

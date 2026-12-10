@@ -106,6 +106,16 @@
                 "types": "./dist/bibliography.d.cts",
                 "default": "./dist/bibliography.cjs"
             }
+        },
+        "./contracts": {
+            "import": {
+                "types": "./dist/contracts.d.ts",
+                "default": "./dist/contracts.mjs"
+            },
+            "require": {
+                "types": "./dist/contracts.d.cts",
+                "default": "./dist/contracts.cjs"
+            }
         }
     },
     "typesVersions": {
@@ -136,6 +146,9 @@
             ],
             "bibliography": [
                 "./dist/bibliography.d.ts"
+            ],
+            "contracts": [
+                "./dist/contracts.d.ts"
             ]
         }
     },
@@ -143,7 +156,7 @@
         "dist"
     ],
     "scripts": {
-        "build": "tsc && vite build && vite build --config vite.entries.config.ts --mode shapes && vite build --config vite.entries.config.ts --mode watermarks && vite build --config vite.entries.config.ts --mode charts && vite build --config vite.entries.config.ts --mode math && vite build --config vite.entries.config.ts --mode layout && vite build --config vite.entries.config.ts --mode html && vite build --config vite.entries.config.ts --mode macros && vite build --config vite.entries.config.ts --mode embedded-files && vite build --config vite.entries.config.ts --mode bibliography",
+        "build": "tsc && vite build && vite build --config vite.entries.config.ts --mode shapes && vite build --config vite.entries.config.ts --mode watermarks && vite build --config vite.entries.config.ts --mode charts && vite build --config vite.entries.config.ts --mode math && vite build --config vite.entries.config.ts --mode layout && vite build --config vite.entries.config.ts --mode html && vite build --config vite.entries.config.ts --mode macros && vite build --config vite.entries.config.ts --mode embedded-files && vite build --config vite.entries.config.ts --mode bibliography && vite build --config vite.entries.config.ts --mode contracts",
         "test": "vitest --ui --coverage",
         "test:ci": "vitest run --coverage",
         "prepublishOnly": "npm run build --omit=dev",
@@ -158,7 +171,10 @@
         "serve.docs": "cd docs && docsify serve",
         "extract": "tsx scripts/extract-document.ts",
         "check-api": "tsx scripts/check-api.ts",
-        "run-ts": "tsx"
+        "run-ts": "tsx",
+        "test:contracts": "tsc -p tsconfig.test.json --noEmit && vitest run --config vitest.contracts.config.ts",
+        "bench:contracts": "npm run build && node task/contract-layout/bench.mjs",
+        "contracts:verify": "npm run test:contracts && npm run bench:contracts"
     },
     "pre-commit": [
         "prettier",

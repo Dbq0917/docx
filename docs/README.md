@@ -48,6 +48,9 @@ import { TextWatermark } from "docx/watermarks";
 import { ChartRun } from "docx/charts";
 ```
 
+Contracts with hard page, repeating table-header and legacy-safe footer rules can be generated from
+[`docx/contracts`](usage/contract-layout.md).
+
 ## Basic Usage
 
 ```ts live

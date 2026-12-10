@@ -122,6 +122,12 @@ const patchedTemplateOf = async (pageNumbers: TemplatePageNumberEstimator): Prom
 const resultsOf = (document: string): readonly string[] =>
     [...document.matchAll(/<w:fldChar w:fldCharType="separate"\/><w:t xml:space="preserve">([^<]*)<\/w:t>/g)].map(([, result]) => result);
 
+/** The instructions of fields written dirty, in order */
+const dirtyInstructionsOf = (document: string): readonly string[] =>
+    [...document.matchAll(/<w:fldChar[^>]*w:dirty="true"[^>]*\/>[\s\S]*?<w:instrText[^>]*>([^<]*)<\/w:instrText>/g)].map(
+        ([, instruction]) => instruction,
+    );
+
 /** The text of each paragraph of a document, with what is written in its fields, from its XML */
 const paragraphTexts = (document: string): readonly string[] =>
     document
@@ -392,7 +398,11 @@ const pageFieldsProbe = (): IPropertiesOptions => {
 const probeLines = async (options: IPropertiesOptions, probe: RegExp): Promise<readonly string[]> => {
     const written = await Packer.toBuffer(new Document({ ...options, pageNumbers: estimatePageNumbers }));
     const document = textOf(unzip(written), "word/document.xml")!;
-    expect(document).not.to.include("w:dirty");
+    // Page references and tables of contents are clean. PAGE and NUMPAGES fields stay dirty so renderers that don't
+    // recalculate fields still show the current page and the right total.
+    expect(dirtyInstructionsOf(document).every((instruction) => /^(?:PAGE|NUMPAGES|SECTIONPAGES|SECTION)\b/u.test(instruction))).to.equal(
+        true,
+    );
     return paragraphTexts(document).filter((text) => probe.test(text));
 };
 
@@ -567,8 +577,11 @@ describe("estimatePageNumbers", () => {
         const document = await patchedTemplateOf(estimatePageNumbers);
         // The page reference and the number of pages
         expect(resultsOf(document)).to.deep.equal(["3", "3"]);
-        // The template's page reference was written dirty, without page numbers
-        expect(document).not.to.contain("w:dirty");
+        // The template's page reference was written dirty without page numbers, but only the PAGE and NUMPAGES fields
+        // remain dirty so a renderer refreshes the page number and its total.
+        expect(
+            dirtyInstructionsOf(document).every((instruction) => /^(?:PAGE|NUMPAGES|SECTIONPAGES|SECTION)\b/u.test(instruction)),
+        ).to.equal(true);
     });
 
     it("should lay out a .docx a template imports as Word turns it into the template's own, and stop at one in another format (word-imported-documents.docx)", async () => {

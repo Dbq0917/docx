@@ -59,6 +59,7 @@
     - [Headers & Footers](usage/headers-and-footers.md)
     - [Watermarks](usage/watermarks.md)
     - [Page Numbers](usage/page-numbers.md)
+    - [Contract Layout](usage/contract-layout.md)
     - [Columns](usage/columns.md)
     - [Line Numbers](usage/line-numbers.md)
 

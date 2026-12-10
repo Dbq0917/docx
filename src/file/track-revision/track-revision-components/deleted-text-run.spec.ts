@@ -147,7 +147,9 @@ describe("DeletedTextRun", () => {
         const attributes = { _attr: { "w:author": "Author", "w:date": "123", "w:id": 0 } };
         const bold = { "w:rPr": [{ "w:b": {} }, { "w:bCs": {} }] };
         const deleted = (text: string) => ({ "w:delText": [{ _attr: { "xml:space": "preserve" } }, text] });
-        const fieldChar = (type: string) => ({ "w:fldChar": { _attr: { "w:fldCharType": type } } });
+        const fieldChar = (type: string, dirty = false) => ({
+            "w:fldChar": { _attr: { "w:fldCharType": type, ...(dirty ? { "w:dirty": true } : {}) } },
+        });
         const instruction = (text: string) => ({ "w:delInstrText": [{ _attr: { "xml:space": "preserve" } }, text] });
 
         it.each([
@@ -161,7 +163,7 @@ describe("DeletedTextRun", () => {
                 "w:del": [
                     attributes,
                     { "w:r": [deleted(" to ")] },
-                    { "w:r": [fieldChar("begin")] },
+                    { "w:r": [fieldChar("begin", true)] },
                     { "w:r": [instruction(code)] },
                     { "w:r": [fieldChar("separate")] },
                     { "w:r": [fieldChar("end")] },
@@ -181,12 +183,12 @@ describe("DeletedTextRun", () => {
             expect(tree).to.deep.equal({
                 "w:del": [
                     attributes,
-                    { "w:r": [bold, fieldChar("begin")] },
+                    { "w:r": [bold, fieldChar("begin", true)] },
                     { "w:r": [bold, instruction("PAGE")] },
                     { "w:r": [bold, fieldChar("separate")] },
                     { "w:r": [bold, fieldChar("end")] },
                     { "w:r": [bold, deleted(" of ")] },
-                    { "w:r": [bold, fieldChar("begin")] },
+                    { "w:r": [bold, fieldChar("begin", true)] },
                     { "w:r": [bold, instruction("NUMPAGES")] },
                     { "w:r": [bold, fieldChar("separate")] },
                     { "w:r": [bold, fieldChar("end")] },

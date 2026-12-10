@@ -30,11 +30,11 @@ type IDeletedRunOptions = IRunOptions & IChangedAttributesProperties;
 const deletedPageNumberFieldOf = (child: string): readonly XmlComponent[] | undefined => {
     switch (child) {
         case PageNumber.CURRENT:
-            return [createBegin(), new DeletedPage(), createSeparate(), createEnd()];
+            return [createBegin(true), new DeletedPage(), createSeparate(), createEnd()];
         case PageNumber.TOTAL_PAGES:
-            return [createBegin(), new DeletedNumberOfPages(), createSeparate(), createEnd()];
+            return [createBegin(true), new DeletedNumberOfPages(), createSeparate(), createEnd()];
         case PageNumber.TOTAL_PAGES_IN_SECTION:
-            return [createBegin(), new DeletedNumberOfPagesSection(), createSeparate(), createEnd()];
+            return [createBegin(true), new DeletedNumberOfPagesSection(), createSeparate(), createEnd()];
         default:
             return undefined;
     }
